@@ -1,0 +1,83 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+
+import java.util.Properties
+
+def localProps = new Properties()
+def localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+    localProps.load(new FileInputStream(localPropsFile))
+}
+
+android {
+    namespace 'com.example.myapplication'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.example.myapplication"
+        minSdk 28
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField "String", "TENCENT_SECRET_ID",
+                "\"${localProps.getProperty("TENCENT_SECRET_ID", "")}\""
+
+        buildConfigField "String", "TENCENT_SECRET_KEY",
+                "\"${localProps.getProperty("TENCENT_SECRET_KEY", "")}\""
+
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
+}
+
+
+android.applicationVariants.all{
+    variant-> variant.outputs.all{
+        outputFileName = "Auto1.0.apk"
+    }
+}
+
+dependencies {
+
+    implementation libs.appcompat
+    implementation libs.material
+    implementation libs.activity
+    implementation libs.constraintlayout
+    implementation libs.navigation.fragment
+    implementation libs.navigation.ui
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+    implementation 'org.bouncycastle:bcprov-jdk15to18:1.72'
+    implementation("cn.hutool:hutool-all:5.8.18")
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+
+    // 依赖腾讯云的 OcrSDK 的 aar
+    implementation files('libs/OcrSDK-common-model-v1.0.0-release.aar')
+    implementation files('libs/OcrSDK-public-v2.0.0.38-release.aar')
+    implementation files('libs/tencent-ai-sdk-aicamera-1.0.30.2-release.aar')
+    implementation files('libs/tencent-ai-sdk-common-1.1.49.6-release.aar')
+    implementation files('libs/tencent-ai-sdk-network-1.0.2.12-release.aar')
+    // OCR SDK 返回实体对象需要的依赖
+    implementation 'com.google.code.gson:gson:2.8.5'
+    implementation "com.squareup.okhttp3:okhttp:4.12.0"
+
+
+}
